@@ -1,1 +1,785 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyBD - আপনার প্রতিদিনের সঙ্গী</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ font-family:'Noto Sans Bengali',sans-serif;
+ background:#f4fff3;
+ color:#17251b;
+}
+
+button{font-family:inherit;cursor:pointer}
+
+.page{
+ display:none;
+ min-height:100vh;
+ padding-bottom:80px;
+}
+.page.active{display:block}
+
+/* HOME HEADER */
+
+.home-header{
+ background:linear-gradient(140deg,#d9ffd0,#efffee,#baffae);
+ padding:25px 18px 22px;
+ border-radius:0 0 30px 30px;
+}
+
+.topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.logo{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+
+.logo-icon{
+ width:65px;
+ height:65px;
+ border-radius:16px;
+ background:linear-gradient(145deg,#008b39,#52e000);
+ color:white;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-size:48px;
+ font-weight:800;
+ font-family:Arial;
+ box-shadow:0 5px 12px #008b3940;
+}
+
+.logo-name{
+ font-size:37px;
+ font-weight:800;
+ color:#08772d;
+ letter-spacing:-2px;
+}
+.logo-name span{color:#e02020}
+
+.tagline{
+ display:inline-block;
+ background:#087c35;
+ color:white;
+ padding:3px 10px;
+ border-radius:7px;
+ font-size:14px;
+ margin-top:3px;
+}
+
+.bell{
+ color:#087b32;
+ font-size:25px;
+}
+
+/* SEARCH */
+
+.search-box{
+ margin-top:23px;
+ background:white;
+ border-radius:40px;
+ padding:15px 20px;
+ display:flex;
+ gap:13px;
+ align-items:center;
+ box-shadow:0 5px 15px #168c3020;
+}
+
+.search-box i{font-size:23px;color:#52615a}
+.search-box input{
+ border:0;
+ outline:0;
+ width:100%;
+ font-size:16px;
+ font-family:inherit;
+}
+
+/* CATEGORIES */
+
+.categories{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ padding:15px;
+}
+
+.category{
+ background:white;
+ border-radius:20px;
+ min-height:120px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:8px;
+ box-shadow:0 3px 8px #00000012;
+ border:1px solid #e5eee5;
+ text-align:center;
+ padding:8px 3px;
+}
+
+.category i{
+ font-size:35px;
+}
+.category span{
+ font-size:13px;
+ font-weight:700;
+ line-height:1.5;
+}
+.green{color:#078b37}
+.orange{color:#f08b15}
+.blue{color:#1475c9}
+.dark{color:#46545c}
+.red{color:#e52437}
+
+/* BANNER */
+
+.banner{
+ margin:0 15px 20px;
+ background:linear-gradient(120deg,#009b36,#006b24);
+ color:white;
+ border-radius:25px;
+ padding:18px;
+ text-align:center;
+ font-size:22px;
+ font-weight:800;
+ box-shadow:0 5px 12px #008b3940;
+}
+.banner span{color:#ffff39}
+
+/* SECTION */
+
+.section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:15px;
+ font-size:22px;
+ font-weight:800;
+}
+
+.section-title h3{
+ border-left:6px solid #078a37;
+ padding-left:10px;
+}
+
+.see-all{
+ color:#078a37;
+ font-size:14px;
+ font-weight:700;
+}
+
+/* NEWS CARD */
+
+.home-news{
+ margin:0 15px 15px;
+ background:white;
+ display:flex;
+ overflow:hidden;
+ border-radius:17px;
+ box-shadow:0 3px 10px #00000012;
+ min-height:120px;
+}
+
+.home-news img{
+ width:38%;
+ object-fit:cover;
+}
+
+.home-news-content{
+ padding:12px;
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+}
+
+.home-news-content h3{
+ font-size:16px;
+ line-height:1.5;
+}
+
+.time{
+ color:#66716b;
+ font-size:13px;
+ margin-top:8px;
+}
+
+/* NEWS PAGE HEADER */
+
+.news-header{
+ background:linear-gradient(120deg,#00842e,#00b83e);
+ color:white;
+ padding:20px 18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.news-header button{
+ background:none;
+ border:none;
+ color:white;
+ font-size:25px;
+}
+
+.news-header h2{
+ font-size:23px;
+}
+
+/* NEWS TABS */
+
+.tabs{
+ display:flex;
+ gap:8px;
+ padding:17px 12px;
+ overflow-x:auto;
+ background:white;
+}
+
+.tabs button{
+ border:0;
+ background:#f0f2f3;
+ border-radius:30px;
+ padding:9px 17px;
+ white-space:nowrap;
+ font-size:14px;
+ font-weight:700;
+}
+
+.tabs button.selected{
+ background:#008c36;
+ color:white;
+}
+
+/* FEATURE NEWS */
+
+.feature-news{
+ background:white;
+ margin:10px 15px;
+ border-radius:20px;
+ overflow:hidden;
+ box-shadow:0 3px 10px #00000012;
+}
+
+.feature-image{
+ width:100%;
+ height:230px;
+ object-fit:cover;
+ display:block;
+}
+
+.feature-content{padding:15px}
+
+.feature-content h2{
+ font-size:21px;
+ line-height:1.6;
+}
+
+.category-label{
+ background:#078d38;
+ color:white;
+ border-radius:30px;
+ padding:5px 12px;
+ font-size:13px;
+ display:inline-block;
+ margin-bottom:10px;
+}
+
+/* SMALL NEWS */
+
+.news-item{
+ margin:10px 15px;
+ padding:10px;
+ background:white;
+ border-radius:17px;
+ display:flex;
+ gap:13px;
+ align-items:center;
+ box-shadow:0 2px 8px #0000000d;
+}
+
+.news-item img{
+ width:32%;
+ height:105px;
+ object-fit:cover;
+ border-radius:13px;
+}
+
+.news-item h3{
+ font-size:16px;
+ line-height:1.5;
+}
+
+.news-info{flex:1}
+.arrow{color:#333;font-size:19px}
+
+/* BOTTOM NAV */
+
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ padding:10px 3px 12px;
+ box-shadow:0 -3px 15px #00000010;
+ z-index:99;
+}
+
+.nav-btn{
+ background:none;
+ border:0;
+ color:#68747a;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:3px;
+ font-size:12px;
+ font-weight:600;
+}
+
+.nav-btn i{font-size:23px}
+.nav-btn.active{color:#078c37}
+
+.nav-btn.active i{color:#078c37}
+
+/* OTHER PAGES */
+
+.simple-page{
+ padding:25px 18px;
+ text-align:center;
+}
+
+.simple-page h2{color:#078c37;margin-bottom:20px}
+
+.empty{
+ padding:40px 15px;
+ background:white;
+ border-radius:20px;
+ color:#66716b;
+}
+
+/* MOBILE */
+
+@media(min-width:700px){
+ .page{max-width:520px;margin:auto}
+ .bottom-nav{max-width:520px;left:50%;transform:translateX(-50%)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME PAGE -->
+
+<div id="homePage" class="page active">
+
+ <div class="home-header">
+
+  <div class="topbar">
+
+   <div class="logo">
+    <div class="logo-icon">D</div>
+    <div>
+     <div class="logo-name">Daily<span>BD</span></div>
+     <div class="tagline">আপনার প্রতিদিনের সঙ্গী</div>
+    </div>
+   </div>
+
+   <i class="fa-solid fa-bell bell"></i>
+
+  </div>
+
+  <div class="search-box">
+   <i class="fa-solid fa-magnifying-glass"></i>
+   <input id="homeSearch" type="text" placeholder="Search anything..." oninput="searchHome()">
+  </div>
+
+ </div>
+
+ <!-- CATEGORIES -->
+
+ <div class="categories">
+
+  <button class="category" onclick="openNews('All')">
+   <i class="fa-regular fa-newspaper green"></i>
+   <span>Daily News</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Online Shopping')">
+   <i class="fa-solid fa-cart-shopping orange"></i>
+   <span>Online Shopping</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Govt. Services')">
+   <i class="fa-solid fa-building-columns dark"></i>
+   <span>Govt. Services</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Smart Tools')">
+   <i class="fa-solid fa-screwdriver-wrench blue"></i>
+   <span>Smart Tools</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Jobs & Career')">
+   <i class="fa-solid fa-briefcase green"></i>
+   <span>Jobs & Career</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Education')">
+   <i class="fa-solid fa-graduation-cap blue"></i>
+   <span>Education</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Travel & Transport')">
+   <i class="fa-solid fa-bus green"></i>
+   <span>Travel & Transport</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Food & Restaurant')">
+   <i class="fa-solid fa-utensils orange"></i>
+   <span>Food & Restaurant</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Health & Emergency')">
+   <i class="fa-solid fa-kit-medical red"></i>
+   <span>Health & Emergency</span>
+  </button>
+
+  <button class="category" onclick="openCategory('Local Services')">
+   <i class="fa-solid fa-shop orange"></i>
+   <span>Local Services</span>
+  </button>
+
+ </div>
+
+ <div class="banner">
+  Your Daily<br>
+  <span>Companion</span>
+ </div>
+
+ <!-- TODAY NEWS -->
+
+ <div class="section-title">
+  <h3>Today's News</h3>
+  <span class="see-all" onclick="openNews('All')">See All →</span>
+ </div>
+
+ <div id="homeNewsList">
+
+  <div class="home-news" onclick="openNews('Bangladesh')">
+   <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=500" alt="Bangladesh">
+   <div class="home-news-content">
+    <h3>বাংলাদেশ এগিয়ে যাচ্ছে উন্নয়নের পথে</h3>
+    <div class="time"><i class="fa-regular fa-clock"></i> 2 hours ago</div>
+   </div>
+  </div>
+
+  <div class="home-news" onclick="openNews('Sports')">
+   <img src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=500" alt="Sports">
+   <div class="home-news-content">
+    <h3>খেলাধুলার সর্বশেষ খবর</h3>
+    <div class="time">3 hours ago</div>
+   </div>
+  </div>
+
+ </div>
+
+</div>
+
+
+<!-- DAILY NEWS PAGE -->
+
+<div id="newsPage" class="page">
+
+ <div class="news-header">
+  <button onclick="showPage('homePage')">
+   <i class="fa-solid fa-arrow-left"></i>
+  </button>
+
+  <h2>Daily News</h2>
+
+  <button onclick="document.getElementById('newsSearch').focus()">
+   <i class="fa-solid fa-magnifying-glass"></i>
+  </button>
+ </div>
+
+ <div class="tabs">
+  <button class="selected" onclick="filterNews('All',this)">All</button>
+  <button onclick="filterNews('Bangladesh',this)">Bangladesh</button>
+  <button onclick="filterNews('International',this)">International</button>
+  <button onclick="filterNews('Sports',this)">Sports</button>
+  <button onclick="filterNews('Tech',this)">Tech</button>
+ </div>
+
+ <div style="padding:5px 15px">
+  <input id="newsSearch" oninput="searchNews()" placeholder="খবর খুঁজুন..." style="width:100%;padding:13px 18px;border:1px solid #ddd;border-radius:30px;font-family:inherit;outline:none">
+ </div>
+
+ <div id="newsList">
+
+  <div class="feature-news" data-category="Bangladesh">
+   <div style="position:relative">
+    <img class="feature-image" src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=900" alt="Bangladesh">
+   </div>
+   <div class="feature-content">
+    <span class="category-label">Bangladesh</span>
+    <h2>বিজয়ের মাসে নতুন উদ্যমে সামনের দিকে বাংলাদেশ</h2>
+    <div class="time"><i class="fa-regular fa-clock"></i> 1 hour ago</div>
+   </div>
+  </div>
+
+  <div class="news-item" data-category="Sports">
+   <img src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=500" alt="Sports">
+   <div class="news-info">
+    <h3>সিরিজ জয়ে বাংলাদেশের আত্মবিশ্বাস বেড়েছে</h3>
+    <div class="time">2 hours ago</div>
+   </div>
+   <i class="fa-solid fa-chevron-right arrow"></i>
+  </div>
+
+  <div class="news-item" data-category="Bangladesh">
+   <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=500" alt="City">
+   <div class="news-info">
+    <h3>ঢাকায় আরও বাড়ছে মেট্রোরেল সম্প্রসারণ</h3>
+    <div class="time">3 hours ago</div>
+   </div>
+   <i class="fa-solid fa-chevron-right arrow"></i>
+  </div>
+
+  <div class="news-item" data-category="Tech">
+   <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=500" alt="Technology">
+   <div class="news-info">
+    <h3>বিশ্বে কৃত্রিম বুদ্ধিমত্তার নতুন সম্ভাবনা</h3>
+    <div class="time">4 hours ago</div>
+   </div>
+   <i class="fa-solid fa-chevron-right arrow"></i>
+  </div>
+
+  <div class="news-item" data-category="International">
+   <img src="https://images.unsplash.com/photo-1495020689067-958852a7765e?w=500" alt="World">
+   <div class="news-info">
+    <h3>বিশ্বের গুরুত্বপূর্ণ খবর ও আন্তর্জাতিক আপডেট</h3>
+    <div class="time">5 hours ago</div>
+   </div>
+   <i class="fa-solid fa-chevron-right arrow"></i>
+  </div>
+
+ </div>
+
+</div>
+
+
+<!-- CATEGORIES PAGE -->
+
+<div id="categoriesPage" class="page">
+ <div class="news-header">
+  <h2>Categories</h2>
+ </div>
+
+ <div class="categories">
+  <button class="category" onclick="openNews('All')">
+   <i class="fa-regular fa-newspaper green"></i>
+   <span>Daily News</span>
+  </button>
+  <button class="category" onclick="openCategory('Online Shopping')">
+   <i class="fa-solid fa-cart-shopping orange"></i>
+   <span>Online Shopping</span>
+  </button>
+  <button class="category" onclick="openCategory('Govt. Services')">
+   <i class="fa-solid fa-building-columns dark"></i>
+   <span>Govt. Services</span>
+  </button>
+  <button class="category" onclick="openCategory('Smart Tools')">
+   <i class="fa-solid fa-screwdriver-wrench blue"></i>
+   <span>Smart Tools</span>
+  </button>
+ </div>
+</div>
+
+
+<!-- FAVORITES PAGE -->
+
+<div id="favoritesPage" class="page">
+ <div class="news-header">
+  <h2>Favorites</h2>
+ </div>
+ <div class="simple-page">
+  <div class="empty">
+   <i class="fa-solid fa-heart" style="font-size:40px;color:#078c37"></i>
+   <h3 style="margin-top:15px">আপনার পছন্দের খবর</h3>
+   <p>এখানে আপনার পছন্দের খবর দেখা যাবে।</p>
+  </div>
+ </div>
+</div>
+
+
+<!-- PROFILE PAGE -->
+
+<div id="profilePage" class="page">
+ <div class="news-header">
+  <h2>My Profile</h2>
+ </div>
+ <div class="simple-page">
+  <i class="fa-solid fa-circle-user" style="font-size:75px;color:#078c37"></i>
+  <h2>DailyBD User</h2>
+  <p>আপনার প্রতিদিনের সঙ্গী</p>
+ </div>
+</div>
+
+
+<!-- BOTTOM NAVIGATION -->
+
+<div class="bottom-nav">
+
+ <button class="nav-btn active" onclick="showPage('homePage',this)">
+  <i class="fa-solid fa-house"></i>
+  Home
+ </button>
+
+ <button class="nav-btn" onclick="showPage('categoriesPage',this)">
+  <i class="fa-solid fa-border-all"></i>
+  Categories
+ </button>
+
+ <button class="nav-btn" onclick="showPage('favoritesPage',this)">
+  <i class="fa-solid fa-heart"></i>
+  Favorites
+ </button>
+
+ <button class="nav-btn" onclick="showPage('profilePage',this)">
+  <i class="fa-solid fa-user"></i>
+  Profile
+ </button>
+
+</div>
+
+
+<script>
+
+// PAGE NAVIGATION
+
+function showPage(pageId,button){
+
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+
+ document.getElementById(pageId).classList.add('active');
+
+ if(button){
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+   b.classList.remove('active');
+  });
+  button.classList.add('active');
+ }
+
+ window.scrollTo(0,0);
+}
+
+
+// OPEN NEWS PAGE
+
+function openNews(category){
+
+ showPage('newsPage');
+
+ let buttons=document.querySelectorAll('.tabs button');
+
+ buttons.forEach(btn=>{
+  btn.classList.toggle('selected',btn.textContent.trim()===category);
+ });
+
+ filterNews(category,null);
+
+}
+
+
+// CATEGORY FILTER
+
+function filterNews(category,button){
+
+ document.querySelectorAll('.tabs button').forEach(btn=>{
+  btn.classList.remove('selected');
+ });
+
+ if(button){
+  button.classList.add('selected');
+ }else{
+  document.querySelectorAll('.tabs button').forEach(btn=>{
+   if(btn.textContent.trim()===category){
+    btn.classList.add('selected');
+   }
+  });
+ }
+
+ document.querySelectorAll('#newsList > *').forEach(item=>{
+
+  let itemCategory=item.dataset.category;
+
+  if(category==='All' || itemCategory===category){
+   item.style.display='';
+  }else{
+   item.style.display='none';
+  }
+
+ });
+
+}
+
+
+// SEARCH HOME
+
+function searchHome(){
+
+ let value=document.getElementById('homeSearch').value.toLowerCase();
+
+ document.querySelectorAll('#homeNewsList .home-news').forEach(item=>{
+  item.style.display=item.innerText.toLowerCase().includes(value)?'flex':'none';
+ });
+
+}
+
+
+// SEARCH NEWS
+
+function searchNews(){
+
+ let value=document.getElementById('newsSearch').value.toLowerCase();
+
+ document.querySelectorAll('#newsList > *').forEach(item=>{
+  item.style.display=item.innerText.toLowerCase().includes(value)?'':'none';
+ });
+
+}
+
+
+// OTHER CATEGORY DEMO
+
+function openCategory(name){
+
+ alert(name+' বিভাগটি তৈরি করার জন্য প্রস্তুত।');
+
+}
+
+</script>
+
+</body>
+</html>
+
