@@ -1,1 +1,357 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyBD Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172033}
+header{background:#087b48;color:white;padding:18px;font-size:22px;font-weight:bold}
+.container{max-width:1000px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0001}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd3dc;border-radius:7px;font-size:15px}
+textarea{min-height:90px}
+button{background:#087b48;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:4px}
+button.red{background:#dc3545}
+button.gray{background:#475569}
+h2{margin-top:0;color:#087b48}
+.hidden{display:none}
+.item{border:1px solid #ddd;padding:12px;border-radius:8px;margin:10px 0}
+small{color:#64748b}
+#message{padding:10px;color:#087b48}
+</style>
+</head>
+<body>
+
+<header>DailyBD Admin Panel</header>
+
+<div class="container">
+
+<div id="loginBox" class="card">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Gmail">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login করুন</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<h2>Dashboard</h2>
+<p>DailyBD Admin Panel-এ স্বাগতম।</p>
+<button class="red" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>নতুন News যোগ করুন</h2>
+<input id="newsTitle" placeholder="News Title">
+<textarea id="newsDescription" placeholder="News Description"></textarea>
+<select id="newsCategory">
+<option value="">Category নির্বাচন করুন</option>
+</select>
+<label>News Image</label>
+<input id="newsImage" type="file" accept="image/*">
+<label>
+<input id="published" type="checkbox" checked style="width:auto">
+ Publish করুন
+</label>
+<button onclick="addNews()">News যোগ করুন</button>
+</div>
+
+<div class="card">
+<h2>News তালিকা</h2>
+<button onclick="loadNews()">Refresh</button>
+<div id="newsList">লোড হচ্ছে...</div>
+</div>
+
+<div class="card">
+<h2>নতুন Category যোগ করুন</h2>
+<input id="categoryName" placeholder="Category Name">
+<input id="categoryIcon" placeholder="Icon / Emoji (যেমন 📰)">
+<button onclick="addCategory()">Category যোগ করুন</button>
+<div id="categoryList"></div>
+</div>
+
+<div class="card">
+<h2>Logo ও Banner পরিবর্তন</h2>
+<label>Logo Image</label>
+<input id="logoFile" type="file" accept="image/*">
+<button onclick="saveImageSetting('logo_url','logoFile')">Logo আপলোড করুন</button>
+<hr>
+<label>Banner Image</label>
+<input id="bannerFile" type="file" accept="image/*">
+<button onclick="saveImageSetting('banner_url','bannerFile')">Banner আপলোড করুন</button>
+</div>
+
+<p id="message"></p>
+</div>
+</div>
+
+<script>
+// আপনার Supabase Project-এর তথ্য এখানে বসান
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+function msg(text){
+  document.getElementById("message").innerText=text;
+}
+
+async function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const out=document.getElementById("loginMessage");
+
+  out.innerText="Login হচ্ছে...";
+
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+
+  if(error){
+    out.innerText=error.message;
+    return;
+  }
+
+  const {data:isAdmin,error:adminError}=await db.rpc("is_admin");
+
+  if(adminError || isAdmin !== true){
+    await db.auth.signOut();
+    out.innerText="এই Gmail Admin নয়।";
+    return;
+  }
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  await loadCategories();
+  await loadNews();
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+async function uploadImage(file){
+  if(!file) throw new Error("আগে ছবি নির্বাচন করুন");
+
+  const ext=file.name.split(".").pop();
+  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+
+  const {error}=await db.storage
+    .from("dailybd-images")
+    .upload(path,file,{upsert:false});
+
+  if(error) throw error;
+
+  const {data}=db.storage
+    .from("dailybd-images")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+async function loadCategories(){
+  const {data,error}=await db.from("categories")
+    .select("*").order("created_at",{ascending:false});
+
+  if(error){msg(error.message);return;}
+
+  const select=document.getElementById("newsCategory");
+  select.innerHTML='<option value="">Category নির্বাচন করুন</option>';
+
+  const list=document.getElementById("categoryList");
+  list.innerHTML="";
+
+  (data||[]).forEach(c=>{
+    select.innerHTML+=`<option value="${c.id}">${escapeHTML(c.name)}</option>`;
+
+    const div=document.createElement("div");
+    div.className="item";
+    const name=document.createElement("b");
+    name.textContent=(c.icon||"")+" "+c.name;
+    const del=document.createElement("button");
+    del.className="red";
+    del.textContent="Delete";
+    del.onclick=()=>deleteCategory(c.id);
+    div.append(name,del);
+    list.appendChild(div);
+  });
+}
+
+async function addCategory(){
+  const name=document.getElementById("categoryName").value.trim();
+  const icon=document.getElementById("categoryIcon").value.trim();
+
+  if(!name){msg("Category Name লিখুন");return;}
+
+  const {error}=await db.from("categories").insert([{name,icon}]);
+
+  if(error){msg(error.message);return;}
+
+  document.getElementById("categoryName").value="";
+  document.getElementById("categoryIcon").value="";
+  msg("Category যোগ হয়েছে");
+  await loadCategories();
+}
+
+async function deleteCategory(id){
+  if(!confirm("এই Category মুছে ফেলবেন?"))return;
+
+  const {error}=await db.from("categories").delete().eq("id",id);
+  if(error){msg(error.message);return;}
+
+  msg("Category মুছে ফেলা হয়েছে");
+  await loadCategories();
+}
+
+async function addNews(){
+  try{
+    const title=document.getElementById("newsTitle").value.trim();
+    const description=document.getElementById("newsDescription").value.trim();
+    const category_id=document.getElementById("newsCategory").value;
+    const file=document.getElementById("newsImage").files[0];
+    const published=document.getElementById("published").checked;
+
+    if(!title || !description || !category_id){
+      msg("Title, Description ও Category পূরণ করুন");
+      return;
+    }
+
+    msg("News যোগ হচ্ছে...");
+
+    let image_url=null;
+    if(file) image_url=await uploadImage(file);
+
+    const {error}=await db.from("news").insert([{
+      title,description,category_id,image_url,published
+    }]);
+
+    if(error) throw error;
+
+    document.getElementById("newsTitle").value="";
+    document.getElementById("newsDescription").value="";
+    document.getElementById("newsImage").value="";
+
+    msg("News সফলভাবে যোগ হয়েছে");
+    await loadNews();
+
+  }catch(error){
+    msg(error.message);
+  }
+}
+
+async function loadNews(){
+  const box=document.getElementById("newsList");
+  box.innerText="লোড হচ্ছে...";
+
+  const {data,error}=await db.from("news")
+    .select("*,categories(name)")
+    .order("created_at",{ascending:false});
+
+  if(error){box.innerText=error.message;return;}
+
+  box.innerHTML="";
+
+  if(!data || data.length===0){
+    box.innerText="কোনো News পাওয়া যায়নি";
+    return;
+  }
+
+  data.forEach(n=>{
+    const div=document.createElement("div");
+    div.className="item";
+
+    const title=document.createElement("b");
+    title.textContent=n.title;
+
+    const info=document.createElement("p");
+    info.textContent=(n.categories?.name||"Category নেই")+" | "+(n.published?"Published":"Unpublished");
+
+    const toggle=document.createElement("button");
+    toggle.className="gray";
+    toggle.textContent=n.published?"Unpublish":"Publish";
+    toggle.onclick=()=>toggleNews(n.id,!n.published);
+
+    const del=document.createElement("button");
+    del.className="red";
+    del.textContent="Delete";
+    del.onclick=()=>deleteNews(n.id);
+
+    div.append(title,info,toggle,del);
+    box.appendChild(div);
+  });
+}
+
+async function toggleNews(id,published){
+  const {error}=await db.from("news").update({published}).eq("id",id);
+  if(error){msg(error.message);return;}
+  msg("News Status পরিবর্তন হয়েছে");
+  await loadNews();
+}
+
+async function deleteNews(id){
+  if(!confirm("এই News মুছে ফেলবেন?"))return;
+
+  const {error}=await db.from("news").delete().eq("id",id);
+  if(error){msg(error.message);return;}
+
+  msg("News মুছে ফেলা হয়েছে");
+  await loadNews();
+}
+
+async function saveImageSetting(key,inputId){
+  try{
+    const file=document.getElementById(inputId).files[0];
+    if(!file){msg("আগে ছবি নির্বাচন করুন");return;}
+
+    msg("ছবি আপলোড হচ্ছে...");
+    const url=await uploadImage(file);
+
+    const {error}=await db.from("app_settings").upsert({
+      setting_key:key,
+      setting_value:url,
+      updated_at:new Date().toISOString()
+    },{onConflict:"setting_key"});
+
+    if(error)throw error;
+
+    msg("ছবি সফলভাবে আপলোড হয়েছে");
+  }catch(error){
+    msg(error.message);
+  }
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+// আগে থেকেই Login করা থাকলে Admin যাচাই
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)return;
+
+  const {data,error}=await db.rpc("is_admin");
+
+  if(!error && data===true){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    await loadCategories();
+    await loadNews();
+  }else{
+    await db.auth.signOut();
+  }
+})();
+</script>
+</body>
+</html>
+
